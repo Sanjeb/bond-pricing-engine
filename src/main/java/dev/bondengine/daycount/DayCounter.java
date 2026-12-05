@@ -53,7 +53,13 @@ public sealed interface DayCounter permits DayCounter.Act365F, DayCounter.Thirty
         }
     }
 
-    /** 30/360 Bond Basis (ISDA 2006 4.16(f)): D1=31 -> 30; D2=31 -> 30 only if D1 >= 30. No February rule. */
+    /**
+     * 30/360. Day counting ({@link #dayCount}) uses the 30/360 Bond Basis rules: D1=31 -> 30; D2=31 -> 30 only if
+     * D1 >= 30; no February rule. Accrual ({@link #accrualFraction}) is NOT plain days30/360: it is
+     * days30 / (f * days30 of the coupon period). That equals ISDA days30/360 in regular 180-day (360/f) periods and
+     * differs in end-of-month periods (e.g. Feb 28 -> Aug 31 = 183 days), where normalising by the period's own
+     * 30/360 length keeps accrued interest from exceeding the coupon. The discount fraction w also uses days30.
+     */
     final class Thirty360 implements DayCounter {
         public static final Thirty360 INSTANCE = new Thirty360();
         private Thirty360() {}
@@ -70,8 +76,8 @@ public sealed interface DayCounter permits DayCounter.Act365F, DayCounter.Thirty
         }
 
         /**
-         * 30/360 days / (f * 30/360 days in the period). Equals days/360 whenever the period has its nominal 360/f
-         * days; for end-of-month periods (e.g. Feb 28 -> Aug 31 = 183 days) it keeps accrual bounded by the coupon.
+         * days30 / (f * days30 of the period). Equals ISDA days30/360 when the period has its nominal 360/f days;
+         * differs in end-of-month periods (e.g. Feb 28 -> Aug 31 = 183 days), where it keeps accrual within the coupon.
          */
         public BigDecimal accrualFraction(LocalDate s, LocalDate e, LocalDate rs, LocalDate re, int f) {
             return DayCounter.periodRatio(dayCount(s, e), dayCount(rs, re), f);
