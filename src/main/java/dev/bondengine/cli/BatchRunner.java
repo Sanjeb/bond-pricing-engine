@@ -26,7 +26,7 @@ public final class BatchRunner {
 
     public static int run(String[] args, PrintStream out, PrintStream err) {
         if (args.length == 0) {
-            err.println("usage: batch <file.json> | bench [portfolioSize]");
+            err.println("usage: batch <file.json> | bench [portfolioSize] | serve");
             return 1;
         }
         BatchRunner r = new BatchRunner();
@@ -38,7 +38,7 @@ public final class BatchRunner {
     }
 
     private static int usage(PrintStream err) {
-        err.println("usage: batch <file.json> | bench [portfolioSize]");
+        err.println("usage: batch <file.json> | bench [portfolioSize] | serve");
         return 1;
     }
 
