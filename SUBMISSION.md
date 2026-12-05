@@ -6,7 +6,7 @@ Price fixed-rate bonds deterministically. Given a bond, a settlement date and a 
 ## 2. Approach and trade-offs
 - The engine is pure Java 21 with no framework; Spring Boot is used only in `api`.
 - Accrued interest is exact BigDecimal arithmetic on integer day counts. Inputs are decimal strings; outputs are rounded HALF_EVEN (prices 10 dp, yield 12 dp, cash flows 16 dp).
-- Discounting uses `double` with `StrictMath.pow`: bit-reproducible on every platform and about 100× faster than BigDecimal powers. Its ~1e-15 error is far below the output scale.
+- Discounting uses `double` with `StrictMath.pow`: bit-reproducible on every platform and about 100× faster than BigDecimal powers.
 - One `Pricer` serves both price→yield and yield→price, so the two directions are consistent.
 
 ## 3. UI
@@ -50,12 +50,12 @@ In Docker (Temurin 21): p50 19.2 µs and 30k / 57k / 108k / 180k bonds/s. Scalin
 ## 7. Trade-offs and 10× bottlenecks
 - **Schedule rebuilt per call:** cache it per bond.
 - **BigDecimal and garbage-collection pressure:** keep raw doubles internally and convert only at the boundary.
-- **New ForkJoinPool per batch:** use one long-lived pool, and stream JSON for huge batches.
+- **New ForkJoinPool per batch:** use one long-lived pool.
 - **Single node:** the engine is stateless, so scale horizontally and shard batches.
 - **Not modelled:** callables, floaters, ex-coupon periods and market holiday calendars. Each extends `schedule`/`pricing` without changing the facade.
 
 ## 8. AI assistance audit log
-Built with Claude Code (Claude Opus 5.5) in five phases, each committed only after `mvn test` passed. I set the specification and acceptance criteria. Claude wrote the code and tests, and I reviewed the outputs.
+Built with Claude Code (Claude Opus 5.5) in five phases, each committed only after `mvn test` passed. I set the specification; Claude wrote the code and tests.
 
 Real bugs found and fixed:
 1. **Introduced by AI:** the benchmark generator drew clean prices independently of maturity. For short bonds, those prices are unreachable at any yield, so `bench` threw and failed items were counted as throughput. Fix: price quotes are now derived from a yield, and the bench fails loudly on any error.
