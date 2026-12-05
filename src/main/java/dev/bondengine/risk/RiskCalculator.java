@@ -6,7 +6,8 @@ import dev.bondengine.pricing.Pricer;
 
 /**
  * Analytic risk from the closed-form derivatives of P(y) = sum CF_k (1+y/f)^-t_k:
- * Macaulay D = sum (t_k/f) PV_k / P  (= elasticity of P w.r.t. (1+y/f), sign flipped),
+ * Macaulay D = sum (t_k/f) PV_k / P in years  (f * D, the duration in coupon periods, is the elasticity of P
+ * w.r.t. (1+y/f) with sign flipped),
  * Modified D = D / (1 + y/f) = -P'(y)/P, Convexity = P''(y)/P, DV01 = -P'(y) * 1e-4 (per 100 face).
  */
 public final class RiskCalculator {

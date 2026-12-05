@@ -117,7 +117,7 @@ class InvariantPropertiesTest {
         double bump = (p.dirtyPrice(c.yield - h) - p.dirtyPrice(c.yield + h)) / 2;
         double dv01 = ENGINE.price(c.yieldRequest()).risk().dv01().doubleValue();
         assertEquals(bump, dv01, 1e-9 + 1e-5 * Math.abs(bump));
-        // modified duration is the elasticity identity: ModD = MacD / (1 + y/f)
+        // Macaulay-to-modified duration identity: ModD = MacD / (1 + y/f)
         RiskMetrics rm = ENGINE.price(c.yieldRequest()).risk();
         double expected = rm.macaulayDuration().doubleValue() / (1 + c.yield / c.bond.frequency().compounding());
         assertEquals(expected, rm.modifiedDuration().doubleValue(), 1e-7);
