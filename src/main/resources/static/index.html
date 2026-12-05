@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bond Pricing Engine</title>
+<style>
+  :root { --fg: #1d2330; --muted: #5d6677; --line: #d9dde5; --bg: #f6f7f9; --accent: #1f5fbf; --err: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 24px 0 8px; }
+  p.sub { margin: 0 0 20px; color: var(--muted); }
+  form, section.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  input, select { font: inherit; color: var(--fg); padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .actions { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+  button { font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 6px; padding: 8px 18px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: progress; }
+  #status { color: var(--muted); }
+  #error { display: none; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--err); border-left-width: 4px; border-radius: 6px; background: #fdf0ef; color: var(--err); }
+  #error strong { display: block; margin-bottom: 2px; }
+  #results { display: none; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bond Pricing Engine</h1>
+  <p class="sub">Prices one fixed-rate bond via <code>POST /v1/price</code>. Enter rates as decimals (0.0425 = 4.25%) and prices per 100 face.</p>
+
+  <form id="price-form" novalidate>
+    <div class="grid">
+      <label>Bond id <input name="id" required value="UST-4.25-2034"></label>
+      <label>Face value <input name="faceValue" required inputmode="decimal" value="1000000"></label>
+      <label>Coupon rate (decimal) <input name="couponRate" required inputmode="decimal" value="0.0425"></label>
+      <label>Frequency
+        <select name="frequency">
+          <option>ANNUAL</option><option selected>SEMI_ANNUAL</option><option>QUARTERLY</option>
+          <option>MONTHLY</option><option>ZERO</option>
+        </select>
+      </label>
+      <label>Issue date <input name="issueDate" type="date" required value="2024-11-15"></label>
+      <label>Maturity date <input name="maturityDate" type="date" required value="2034-11-15"></label>
+      <label>Day count
+        <select name="dayCount">
+          <option>ACT_365F</option><option>THIRTY_360</option><option selected>ACT_ACT_ICMA</option>
+        </select>
+      </label>
+      <label>Business-day convention
+        <select name="businessDayConvention">
+          <option>MODIFIED_FOLLOWING</option><option selected>FOLLOWING</option>
+          <option>PRECEDING</option><option>UNADJUSTED</option>
+        </select>
+      </label>
+      <label>Settlement date <input name="settlementDate" type="date" required value="2026-12-07"></label>
+      <label>Quote type
+        <select name="quoteType">
+          <option value="CLEAN_PRICE" selected>CLEAN_PRICE</option><option value="YIELD">YIELD</option>
+        </select>
+      </label>
+      <label>Quote value <input name="quoteValue" required inputmode="decimal" value="98.796875"></label>
+    </div>
+    <div class="actions">
+      <button type="submit" id="submit">Price bond</button>
+      <span id="status" aria-live="polite"></span>
+    </div>
+  </form>
+
+  <div id="error" role="alert"></div>
+
+  <div id="results">
+    <h2>Results <span id="result-title" style="color:var(--muted);font-weight:400"></span></h2>
+    <section class="card">
+      <table id="metrics"><tbody></tbody></table>
+    </section>
+    <h2>Remaining cash flows (per 100 face)</h2>
+    <section class="card scroll">
+      <table id="cashflows">
+        <thead><tr>
+          <th>Accrual start</th><th>Accrual end</th><th>Payment date</th>
+          <th class="num">Coupon</th><th class="num">Amount</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var form = document.getElementById("price-form");
+  var button = document.getElementById("submit");
+  var statusEl = document.getElementById("status");
+  var errorEl = document.getElementById("error");
+  var resultsEl = document.getElementById("results");
+
+  // Builds the exact body RequestParser expects. Every number stays a JSON string, as typed.
+  function payload() {
+    var v = function (name) { return form.elements[name].value.trim(); };
+    return {
+      bond: {
+        id: v("id"),
+        faceValue: v("faceValue"),
+        couponRate: v("couponRate"),
+        issueDate: v("issueDate"),
+        maturityDate: v("maturityDate"),
+        frequency: v("frequency"),
+        dayCount: v("dayCount"),
+        businessDayConvention: v("businessDayConvention")
+      },
+      settlementDate: v("settlementDate"),
+      quote: { type: v("quoteType"), value: v("quoteValue") }
+    };
+  }
+
+  function cell(row, text, numeric) {
+    var td = document.createElement("td");
+    td.textContent = text == null ? "" : String(text);   // textContent: server text is never parsed as HTML
+    if (numeric) td.className = "num";
+    row.appendChild(td);
+  }
+
+  function showError(title, detail) {
+    errorEl.textContent = "";
+    var strong = document.createElement("strong");
+    strong.textContent = title;
+    errorEl.appendChild(strong);
+    if (detail) errorEl.appendChild(document.createTextNode(detail));
+    errorEl.style.display = "block";
+    resultsEl.style.display = "none";
+  }
+
+  function percent(s) {
+    var n = Number(s);
+    return isFinite(n) ? " (" + (n * 100).toFixed(6) + "%)" : "";
+  }
+
+  function render(r) {
+    errorEl.style.display = "none";
+    document.getElementById("result-title").textContent = r.bondId + " settling " + r.settlementDate;
+    var rows = [
+      ["Clean price", r.cleanPrice],
+      ["Dirty price", r.dirtyPrice],
+      ["Accrued interest", r.accruedInterest],
+      ["Yield", r.yield + percent(r.yield)],
+      ["Settlement amount (for face value)", r.settlementAmount],
+      ["Macaulay duration (years)", r.risk.macaulayDuration],
+      ["Modified duration (years)", r.risk.modifiedDuration],
+      ["Convexity", r.risk.convexity],
+      ["DV01 (per 100 face, 1bp)", r.risk.dv01],
+      ["Solver iterations", r.solverIterations]
+    ];
+    var mb = document.querySelector("#metrics tbody");
+    mb.textContent = "";
+    rows.forEach(function (pair) {
+      var tr = document.createElement("tr");
+      var th = document.createElement("th");
+      th.textContent = pair[0];
+      tr.appendChild(th);
+      cell(tr, pair[1], true);
+      mb.appendChild(tr);
+    });
+    var cb = document.querySelector("#cashflows tbody");
+    cb.textContent = "";
+    (r.cashFlows || []).forEach(function (cf) {
+      var tr = document.createElement("tr");
+      cell(tr, cf.accrualStart); cell(tr, cf.accrualEnd); cell(tr, cf.paymentDate);
+      cell(tr, cf.coupon, true); cell(tr, cf.amount, true);
+      cb.appendChild(tr);
+    });
+    resultsEl.style.display = "block";
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    button.disabled = true;
+    statusEl.textContent = "Pricing…";
+    fetch("/v1/price", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json, application/problem+json" },
+      body: JSON.stringify(payload())
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var body = null;
+        try { body = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON error body */ }
+        if (res.ok && body) { render(body); return; }
+        // RFC 9457 ProblemDetail: {type, title, status, detail}
+        var title = (body && body.title) ? body.title : "Request failed";
+        showError("HTTP " + res.status + " – " + title,
+                  body && body.detail ? body.detail : (text || res.statusText));
+      });
+    }).catch(function (e) {
+      showError("Could not reach the server", String(e));
+    }).finally(function () {
+      button.disabled = false;
+      statusEl.textContent = "";
+    });
+  });
+})();
+</script>
+</body>
+</html>

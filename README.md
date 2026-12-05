@@ -16,6 +16,8 @@ Built with Java 21 and Maven (wrapper included). The engine core uses no framewo
 | `java -jar target/bond-pricing-engine-1.0.0.jar bench [n]` | Built-in benchmark |
 | `java -jar target/bond-pricing-engine-1.0.0.jar serve` | REST API |
 
+Web UI: `make serve`, then open http://localhost:8080. It's a single static page (`src/main/resources/static/index.html`, no external resources) that posts the form to `POST /v1/price` and shows the prices, risk metrics and remaining cash flows. Errors (400/422) appear in red.
+
 REST endpoints: `POST /v1/price` (one request), `POST /v1/batch` (array or `{"requests": [...]}`), `GET /actuator/health`. Errors are RFC 9457 `application/problem+json`: **400** for invalid input (the detail names the JSON path, e.g. `$.bond.couponRate`) and **422** for valid input that cannot be priced. In a batch, a bad item gets its own `error` and the other items still price.
 
 ## Architecture

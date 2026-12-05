@@ -10,8 +10,9 @@ Price fixed-rate bonds deterministically. Given a bond, a settlement date and a 
 - One `Pricer` serves both directions, so they stay consistent.
 
 ## 3. UI
-- **CLI:** `batch <file>` (JSON on stdout, table on stderr) and `bench`. `make run` runs both in Docker.
-- **REST:** `POST /v1/price`, `POST /v1/batch`, `/actuator/health`. Errors are ProblemDetail: 400 for bad input (names the JSON path), 422 for unpriceable input. Batch errors are reported per item.
+- **CLI:** `batch <file>` and `bench`. `make run` runs both in Docker.
+- **REST:** `POST /v1/price`, `POST /v1/batch`, `/actuator/health`. Errors are ProblemDetail: 400 for bad input (names the JSON path), 422 for unpriceable input. Batch errors are per-item.
+- **Web UI** at / (static page over the REST API).
 
 ## 4. Architecture and math
 `domain → calendar/daycount → schedule → pricing/risk → engine → io → cli/api`. The stateless engine batches with an order-preserving parallel stream. Schedules are generated backward from maturity with a short front stub. Accrual uses unadjusted dates; payment uses adjusted dates.
@@ -33,7 +34,7 @@ jqwik checks ~19k random bonds per run (all conventions, yields −2% to 25%, te
 - repeat runs are identical
 - parallel = sequential
 
-Adversarial cases: yields of 1000% and −50%, zero-coupon bonds, coupon-date settlement, forced bisection, unreachable prices, malformed JSON, February 29, the 31st, and maturity on a weekend. 62 tests, all passing.
+Adversarial cases: yields of 1000% and −50%, zero-coupon bonds, coupon-date settlement, forced bisection, unreachable prices, malformed JSON, February 29, the 31st, and maturity on a weekend. 63 tests, all passing.
 
 ## 6. Benchmarks
 Environment: i7-12650H (16 threads), 15 GB RAM, Fedora Linux 7.1, OpenJDK 25.0.4 (Java 21 target).
