@@ -67,6 +67,18 @@ class AdversarialTest {
         assertTrue(r.solverIterations() > 0);
     }
 
+    @Test void yieldUndefinedWhenNoTimeToLastFlow() {
+        // 30/360: Jan 30 -> Jan 31 is 0 days, so the final flow is "due now" and price ignores yield
+        Bond b = new Bond("E", new BigDecimal("100"), new BigDecimal("0.05"), LocalDate.parse("2024-01-31"),
+                LocalDate.parse("2026-01-31"), Frequency.SEMI_ANNUAL, DayCountConvention.THIRTY_360, BusinessDayConvention.FOLLOWING);
+        LocalDate s = LocalDate.parse("2026-01-30");
+        PricingResult r = engine.price(new PricingRequest(b, s, new Quote.Yield(new BigDecimal("0.05"))));
+        assertEquals(102.5, r.dirtyPrice().doubleValue(), 1e-12);
+        var ex = assertThrows(IllegalArgumentException.class,
+                () -> engine.price(new PricingRequest(b, s, new Quote.CleanPrice(r.cleanPrice()))));
+        assertTrue(ex.getMessage().contains("undefined"));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"", "   ", "{", "[1,2", "{\"requests\": 5}", "nul", "{\"bond\": []}", "\"text\""})
     void malformedJsonRejectedCleanly(String json) {

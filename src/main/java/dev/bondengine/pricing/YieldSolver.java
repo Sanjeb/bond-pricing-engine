@@ -23,6 +23,9 @@ public final class YieldSolver {
     public static Solution solve(Pricer p, double targetDirty, double guess, int maxNewton) {
         if (!(targetDirty > 0) || !Double.isFinite(targetDirty))
             throw new IllegalArgumentException("target dirty price must be positive and finite, got " + targetDirty);
+        if (p.dPdy(guess) == 0.0)
+            throw new IllegalArgumentException("yield is undefined: the only remaining cash flow falls at settlement "
+                    + "under the day-count convention (zero time to payment), so price does not depend on yield");
         double y = guess;
         int it = 0;
         while (it < maxNewton) {

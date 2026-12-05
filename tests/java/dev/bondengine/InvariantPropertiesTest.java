@@ -53,6 +53,7 @@ class InvariantPropertiesTest {
 
     @Property(tries = 3000)
     void dirtyEqualsCleanPlusAccruedExactly(@ForAll("cases") Case c) {
+        Assume.that(c.pricer().dPdy(c.yield) < 0); // yield undefined when no time remains (see AdversarialTest)
         PricingResult r = ENGINE.price(c.yieldRequest());
         assertEquals(0, r.dirtyPrice().compareTo(r.cleanPrice().add(r.accruedInterest())));
         PricingResult p = ENGINE.price(new PricingRequest(c.bond, c.settle, new Quote.CleanPrice(r.cleanPrice())));
@@ -61,6 +62,7 @@ class InvariantPropertiesTest {
 
     @Property(tries = 3000)
     void priceYieldPriceRoundTrip(@ForAll("cases") Case c) {
+        Assume.that(c.pricer().dPdy(c.yield) < 0);
         PricingResult fromYield = ENGINE.price(c.yieldRequest());
         PricingResult fromPrice = ENGINE.price(new PricingRequest(c.bond, c.settle, new Quote.CleanPrice(fromYield.cleanPrice())));
         PricingResult again = ENGINE.price(new PricingRequest(c.bond, c.settle, new Quote.Yield(fromPrice.yield())));
@@ -124,7 +126,8 @@ class InvariantPropertiesTest {
         List<PricingRequest> reqs = new ArrayList<>();
         for (Case c : cs) {
             reqs.add(c.yieldRequest());
-            reqs.add(new PricingRequest(c.bond, c.settle, new Quote.CleanPrice(ENGINE.price(c.yieldRequest()).cleanPrice())));
+            if (c.pricer().dPdy(c.yield) < 0)
+                reqs.add(new PricingRequest(c.bond, c.settle, new Quote.CleanPrice(ENGINE.price(c.yieldRequest()).cleanPrice())));
         }
         List<PricingResult> seq = reqs.stream().map(ENGINE::price).toList();
         assertEquals(seq, ENGINE.priceAll(reqs));
