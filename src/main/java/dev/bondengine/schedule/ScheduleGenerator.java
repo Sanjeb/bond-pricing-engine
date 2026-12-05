@@ -52,9 +52,9 @@ public final class ScheduleGenerator {
             LocalDate start = first ? bond.issueDate() : ends.get(i + 1);
             LocalDate refStart = first ? refBeforeIssue : start;
             BigDecimal coupon = regular;
-            if (!start.equals(refStart)) {
-                coupon = regular.multiply(BigDecimal.valueOf(dc.dayCount(start, end)))
-                        .divide(BigDecimal.valueOf(dc.dayCount(refStart, end)), MathContext.DECIMAL128);
+            if (!start.equals(refStart)) { // short front stub: convention-specific fraction of the annual coupon
+                coupon = MoneyMath.HUNDRED.multiply(bond.couponRate())
+                        .multiply(dc.accrualFraction(start, end, refStart, end, f), MathContext.DECIMAL128);
             }
             coupon = coupon.setScale(MoneyMath.CASHFLOW_SCALE, MoneyMath.ROUNDING);
             BigDecimal amount = i == 0 ? coupon.add(MoneyMath.HUNDRED) : coupon;

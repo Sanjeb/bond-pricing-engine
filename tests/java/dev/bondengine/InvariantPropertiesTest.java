@@ -81,7 +81,15 @@ class InvariantPropertiesTest {
         CashFlow cur = flows.get(AccruedInterest.currentPeriod(flows, c.settle));
         BigDecimal ai = ENGINE.price(c.yieldRequest()).accruedInterest();
         assertTrue(ai.signum() >= 0, "accrued < 0: " + ai);
-        assertTrue(ai.compareTo(cur.coupon()) <= 0, "accrued " + ai + " > coupon " + cur.coupon());
+        BigDecimal bound = cur.coupon();
+        if (c.bond.dayCount() == DayCountConvention.ACT_365F) {
+            // ACT/365F accrues days/365 against a fixed c/f coupon, so in a 184-day period AI can slightly exceed
+            // the regular coupon; the true bound is 100 * c * DC(refStart, end) / 365.
+            long refDays = DayCounter.of(DayCountConvention.ACT_365F).dayCount(cur.referenceStart(), cur.accrualEnd());
+            bound = BigDecimal.valueOf(100).multiply(c.bond.couponRate()).multiply(BigDecimal.valueOf(refDays))
+                    .divide(BigDecimal.valueOf(365), java.math.MathContext.DECIMAL128);
+        }
+        assertTrue(ai.compareTo(bound) <= 0, "accrued " + ai + " > bound " + bound);
     }
 
     @Property(tries = 2000)

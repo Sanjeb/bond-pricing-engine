@@ -15,7 +15,6 @@ import dev.bondengine.risk.RiskCalculator;
 import dev.bondengine.schedule.ScheduleGenerator;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ForkJoinPool;
@@ -31,9 +30,7 @@ public final class BondEngine {
         int f = bond.frequency().compounding();
         DayCounter dc = DayCounter.of(bond.dayCount());
         List<CashFlow> flows = ScheduleGenerator.generate(bond);
-        BigDecimal regular = MoneyMath.HUNDRED.multiply(bond.couponRate())
-                .divide(BigDecimal.valueOf(f), MathContext.DECIMAL128);
-        BigDecimal accrued = AccruedInterest.compute(flows, req.settlementDate(), dc, regular);
+        BigDecimal accrued = AccruedInterest.compute(flows, req.settlementDate(), dc, bond.couponRate(), f);
         Pricer pricer = new Pricer(flows, req.settlementDate(), dc, f);
 
         double y;

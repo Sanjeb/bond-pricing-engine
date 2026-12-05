@@ -133,6 +133,26 @@ class CoreTest {
             assertEquals(new BigDecimal("1.4402173913"), r.accruedInterest());
         }
 
+        @Test void act365fAccrualDiffersFromIcma() {
+            // 8% semi; period 2025-01-15 -> 2025-07-15 is 181 actual days; settle 2025-03-29 is 73 days in
+            var settle = d("2025-03-29");
+            var q = new Quote.Yield(new BigDecimal("0.08"));
+            var act365 = engine.price(new PricingRequest(
+                    bond("0.08", "2020-01-15", "2030-01-15", Frequency.SEMI_ANNUAL, DayCountConvention.ACT_365F), settle, q));
+            var icma = engine.price(new PricingRequest(
+                    bond("0.08", "2020-01-15", "2030-01-15", Frequency.SEMI_ANNUAL, DayCountConvention.ACT_ACT_ICMA), settle, q));
+            assertEquals(new BigDecimal("1.6000000000"), act365.accruedInterest());   // 100 * 0.08 * 73 / 365
+            assertEquals(new BigDecimal("1.6132596685"), icma.accruedInterest());     // 4 * 73 / 181
+            assertNotEquals(act365.accruedInterest(), icma.accruedInterest());
+        }
+
+        @Test void act365fShortStubCoupon() {
+            // stub 2025-03-15 -> 2025-07-15 = 122 days: ACT/365F 100 * 0.08 * 122/365, ICMA would be 4 * 122/181
+            var stub = ScheduleGenerator.generate(bond("0.08", "2025-03-15", "2028-01-15", Frequency.SEMI_ANNUAL,
+                    DayCountConvention.ACT_365F)).get(0);
+            assertEquals(new BigDecimal("2.6739726027"), stub.coupon().setScale(10, java.math.RoundingMode.HALF_EVEN));
+        }
+
         @Test void parOnCouponDate() {
             var b = bond("0.0725", "2020-06-30", "2035-06-30", Frequency.SEMI_ANNUAL, DayCountConvention.ACT_ACT_ICMA);
             var r = engine.price(new PricingRequest(b, d("2025-06-30"), new Quote.Yield(new BigDecimal("0.0725"))));

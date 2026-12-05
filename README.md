@@ -32,7 +32,7 @@ cli (BatchRunner)  ─┼─> io (Jackson, strict validation) ─> engine (BondE
 
 - `domain`: immutable records whose constructors reject invalid state. `Quote` is a sealed type: `CleanPrice | Yield`.
 - `schedule`: periods are generated backward from maturity; any leftover at the front becomes a short stub. Accrual uses unadjusted dates and payment uses business-day-adjusted dates (FOLLOWING, MODIFIED_FOLLOWING, PRECEDING, UNADJUSTED). If maturity falls on a month end, the end-of-month rule applies.
-- `pricing`: accrued interest is exact BigDecimal arithmetic on integer day counts. Discounting is done in `double` with `StrictMath.pow`, which gives bit-identical results on every platform. The yield solver is Newton-Raphson (tolerance 1e-12) with a bisection fallback on [-99%, 1000%].
+- `pricing`: accrued interest is BigDecimal arithmetic on integer day counts, using the convention-specific accrual fraction (see Assumptions 3–4). Discounting is done in `double` with `StrictMath.pow`, which gives bit-identical results on every platform. The yield solver is Newton-Raphson (tolerance 1e-12) with a bisection fallback on [-99%, 1000%].
 - `engine`: `price()`; `priceAll()` runs in parallel and preserves input order. `priceAll(reqs, n)` uses its own pool of `n` threads and returns a per-item outcome.
 
 ## Input schema
@@ -58,8 +58,13 @@ Every number is a **JSON string** so that no value passes through binary floatin
 
 1. Bonds are fixed-rate bullets with no call or put features and no ex-coupon period. Settlement on a coupon date excludes that coupon and accrued interest is 0.
 2. Yields compound at the coupon frequency. Zero-coupon bonds compound annually and are discounted over notional annual periods backward from maturity.
-3. Street convention: time is measured in coupon periods, `t_k = w + k`, with `w = DC(settle, nextCoupon) / DC(refStart, nextCoupon)`. Discounting uses unadjusted accrual dates, not payment dates.
-4. A regular coupon is `100·c/f`. A front-stub coupon is `100·c/f · DC(issue, end) / DC(notionalStart, end)`, i.e. ICMA-style for every convention, so accrued interest never exceeds the current coupon.
+3. Street convention: time is measured in coupon periods, `t_k = w + k`, with `w = DC(settle, nextCoupon) / DC(refStart, nextCoupon)`. Discounting uses unadjusted accrual dates, not payment dates. This street-convention period fraction `w` is used for **every** day count, ACT/365F included. The day count changes only accrued interest and stub coupons, never the discounting.
+4. A regular coupon is `100·c/f`. Accrued interest is `100·c·τ(accrualStart, settle)` and a front-stub coupon is `100·c·τ(issue, end)`, where `τ` is the convention's accrual fraction of the annual coupon (`DayCounter.accrualFraction`):
+   - ACT/365F: `days / 365`
+   - ACT/ACT ICMA: `days / (f · days in the reference period)`
+   - 30/360: `30/360 days / (f · 30/360 days in the reference period)`. This equals `days / 360` in a regular 360/f-day period and keeps accrual bounded at end-of-month periods (Feb 28 → Aug 31 counts 183 days).
+
+   Under ICMA and 30/360, accrued interest never exceeds the current coupon. Under ACT/365F it is bounded by `100·c·refDays/365`, so in a 184-day period it can slightly exceed the fixed `100·c/f` coupon. That is a known property of ACT/365F with fixed coupons.
 5. 30/360 means Bond Basis (ISDA 2006 4.16(f)), with no special February rule.
 6. The holiday calendar is weekends plus an optional list of dates per bond.
 7. Accepted yields are in (-99%, 1000%]. A price outside the range these yields can reach is rejected (422). If the only remaining flow is due "now" under the day count (e.g. 30/360 from the 30th to the 31st), the yield is undefined and the request is rejected.
