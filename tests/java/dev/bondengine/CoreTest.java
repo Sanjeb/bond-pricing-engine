@@ -95,7 +95,7 @@ class CoreTest {
             assertEquals(d("2024-07-15"), stub.accrualEnd());
             assertEquals(d("2024-01-15"), stub.referenceStart());
             // 2.5 * 122 / 182
-            assertEquals(new BigDecimal("1.6758241758"), stub.coupon());
+            assertEquals(new BigDecimal("1.6758241758"), stub.coupon().setScale(10, java.math.RoundingMode.HALF_EVEN));
         }
 
         @Test void weekendMaturityPaymentAdjustedAccrualNot() {

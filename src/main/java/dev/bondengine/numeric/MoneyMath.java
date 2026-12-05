@@ -9,6 +9,8 @@ import java.math.RoundingMode;
  */
 public final class MoneyMath {
     public static final int PRICE_SCALE = 10;
+    /** Cash-flow amounts keep 16 dp so rounding cannot accumulate across hundreds of coupons. */
+    public static final int CASHFLOW_SCALE = 16;
     public static final int MONEY_SCALE = 2;
     public static final int YIELD_SCALE = 12;
     public static final int RISK_SCALE = 8;

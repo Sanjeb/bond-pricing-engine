@@ -56,7 +56,7 @@ public final class ScheduleGenerator {
                 coupon = regular.multiply(BigDecimal.valueOf(dc.dayCount(start, end)))
                         .divide(BigDecimal.valueOf(dc.dayCount(refStart, end)), MathContext.DECIMAL128);
             }
-            coupon = coupon.setScale(MoneyMath.PRICE_SCALE, MoneyMath.ROUNDING);
+            coupon = coupon.setScale(MoneyMath.CASHFLOW_SCALE, MoneyMath.ROUNDING);
             BigDecimal amount = i == 0 ? coupon.add(MoneyMath.HUNDRED) : coupon;
             LocalDate pay = BusinessDayAdjuster.adjust(end, bond.businessDayConvention(), cal);
             flows.add(new CashFlow(start, end, refStart, pay, coupon, amount));

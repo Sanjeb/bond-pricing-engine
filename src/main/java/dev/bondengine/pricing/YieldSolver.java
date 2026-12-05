@@ -41,6 +41,10 @@ public final class YieldSolver {
     private static Solution bisect(Pricer p, double target, int it) {
         double lo = LO, hi = HI;
         double pLo = p.dirtyPrice(lo), pHi = p.dirtyPrice(hi);
+        // prices are rounded to 1e-10, so a quote generated exactly at a bound can sit a hair outside it
+        double slack = 1e-9 * Math.max(1.0, target);
+        if (target < pHi && target >= pHi - slack) return new Solution(HI, it, true);
+        if (target > pLo && target <= pLo + slack) return new Solution(LO, it, true);
         if (target > pLo || target < pHi)
             throw new IllegalArgumentException(String.format(
                     "dirty price %.10f is outside the attainable range [%.6f, %.6f] for yields in [%s, %s]",
