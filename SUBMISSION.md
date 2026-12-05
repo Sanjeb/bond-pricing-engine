@@ -1,4 +1,4 @@
-**Problem 1 – High-Precision Bond Pricing Engine** | Name: Sanjeev Selvam R | Roll: 2023103011 | Repo: https://github.com/Sanjeb/bond-pricing-engine | Commit: 8abc2aa
+**Problem 1 – High-Precision Bond Pricing Engine** | Name: Sanjeev Selvam R | Roll: 2023103011 | Repo: https://github.com/Sanjeb/bond-pricing-engine | Commit: 057026f
 
 ## 1. Problem definition
 Price fixed-rate bonds deterministically. From a clean price or yield, return clean and dirty prices, accrued interest, yield and sensitivities. "Price elasticity" means sensitivity: Macaulay duration measured in coupon periods is the elasticity of price with respect to (1+y/f); in years it is that divided by f. Also: modified duration, convexity, DV01.
