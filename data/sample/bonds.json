@@ -1,0 +1,28 @@
+{
+  "requests": [
+    {"bond": {"id": "GSEC-7.18-2033", "faceValue": "10000000", "couponRate": "0.0718", "issueDate": "2023-07-24", "maturityDate": "2033-07-24", "frequency": "SEMI_ANNUAL", "dayCount": "THIRTY_360", "businessDayConvention": "MODIFIED_FOLLOWING", "holidays": ["2027-01-26"]},
+     "settlementDate": "2026-12-07", "quote": {"type": "CLEAN_PRICE", "value": "101.4250"}},
+    {"bond": {"id": "GSEC-7.10-2034", "faceValue": "5000000", "couponRate": "0.0710", "issueDate": "2024-04-08", "maturityDate": "2034-04-08", "frequency": "SEMI_ANNUAL", "dayCount": "THIRTY_360"},
+     "settlementDate": "2026-12-07", "quote": {"type": "YIELD", "value": "0.0665"}},
+    {"bond": {"id": "UST-4.25-2034", "faceValue": "1000000", "couponRate": "0.0425", "issueDate": "2024-11-15", "maturityDate": "2034-11-15", "frequency": "SEMI_ANNUAL", "dayCount": "ACT_ACT_ICMA", "businessDayConvention": "FOLLOWING"},
+     "settlementDate": "2026-12-07", "quote": {"type": "CLEAN_PRICE", "value": "98.796875"}},
+    {"bond": {"id": "UST-4.625-2054", "faceValue": "2000000", "couponRate": "0.04625", "issueDate": "2024-05-15", "maturityDate": "2054-05-15", "frequency": "SEMI_ANNUAL", "dayCount": "ACT_ACT_ICMA", "businessDayConvention": "FOLLOWING"},
+     "settlementDate": "2026-12-07", "quote": {"type": "YIELD", "value": "0.0478"}},
+    {"bond": {"id": "BUND-2.60-2034", "faceValue": "1000000", "couponRate": "0.026", "issueDate": "2024-04-12", "maturityDate": "2034-08-15", "frequency": "ANNUAL", "dayCount": "ACT_ACT_ICMA", "businessDayConvention": "FOLLOWING"},
+     "settlementDate": "2026-12-07", "quote": {"type": "CLEAN_PRICE", "value": "99.120"}},
+    {"bond": {"id": "CORP-AAA-8.25-2029", "faceValue": "1000000", "couponRate": "0.0825", "issueDate": "2024-03-15", "maturityDate": "2029-03-15", "frequency": "ANNUAL", "dayCount": "ACT_365F", "businessDayConvention": "MODIFIED_FOLLOWING"},
+     "settlementDate": "2026-12-07", "quote": {"type": "YIELD", "value": "0.0790"}},
+    {"bond": {"id": "CORP-AA-9.10-2031", "faceValue": "500000", "couponRate": "0.0910", "issueDate": "2025-02-20", "maturityDate": "2031-08-31", "frequency": "QUARTERLY", "dayCount": "ACT_365F", "businessDayConvention": "MODIFIED_FOLLOWING"},
+     "settlementDate": "2026-12-07", "quote": {"type": "CLEAN_PRICE", "value": "100.85"}},
+    {"bond": {"id": "SDL-7.45-2036", "faceValue": "2500000", "couponRate": "0.0745", "issueDate": "2024-02-29", "maturityDate": "2036-02-29", "frequency": "SEMI_ANNUAL", "dayCount": "THIRTY_360"},
+     "settlementDate": "2026-12-07", "quote": {"type": "YIELD", "value": "0.0712"}},
+    {"bond": {"id": "TBILL-ZERO-2027", "faceValue": "1000000", "couponRate": "0", "issueDate": "2026-06-11", "maturityDate": "2027-06-10", "frequency": "ZERO", "dayCount": "ACT_365F", "businessDayConvention": "FOLLOWING"},
+     "settlementDate": "2026-12-07", "quote": {"type": "CLEAN_PRICE", "value": "97.15"}},
+    {"bond": {"id": "STRIP-ZERO-2045", "faceValue": "1000000", "couponRate": "0", "issueDate": "2015-11-15", "maturityDate": "2045-11-15", "frequency": "ZERO", "dayCount": "ACT_ACT_ICMA", "businessDayConvention": "FOLLOWING"},
+     "settlementDate": "2026-12-07", "quote": {"type": "YIELD", "value": "0.0495"}},
+    {"bond": {"id": "JGB-0.10-2030", "faceValue": "100000000", "couponRate": "0.001", "issueDate": "2020-03-20", "maturityDate": "2030-03-20", "frequency": "SEMI_ANNUAL", "dayCount": "ACT_365F", "businessDayConvention": "FOLLOWING"},
+     "settlementDate": "2026-12-07", "quote": {"type": "YIELD", "value": "-0.0005"}},
+    {"bond": {"id": "HY-12.50-2028", "faceValue": "250000", "couponRate": "0.125", "issueDate": "2025-06-30", "maturityDate": "2028-06-30", "frequency": "MONTHLY", "dayCount": "THIRTY_360", "businessDayConvention": "MODIFIED_FOLLOWING"},
+     "settlementDate": "2026-12-07", "quote": {"type": "CLEAN_PRICE", "value": "94.25"}}
+  ]
+}
